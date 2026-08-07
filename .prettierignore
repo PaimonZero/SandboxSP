@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+
+SEPAY_SANDBOX_FAST_MVP_PLAN.md

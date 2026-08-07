@@ -1,0 +1,18 @@
+[
+  {
+    "date": "2026-08-06",
+    "macrostructure": "Workbench",
+    "theme": "Cobalt",
+    "nav": "N13 Inline command-palette pill",
+    "footer": "Ft2 Inline rule single-line",
+    "enrichment": "none",
+    "brief": "SePay sandbox operations UI",
+    "extensions": [
+      "Direct VietQR preview",
+      "VI/EN shared i18n",
+      "localized responsive states",
+      "account-filtered delivery history",
+      "client request contract explainer"
+    ]
+  }
+]

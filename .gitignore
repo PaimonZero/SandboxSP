@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+SEPAY_SANDBOX_CODEX_3_PARTS.md
+SEPAY_SANDBOX_FAST_MVP_PLAN.md
+SEPAY_SANDBOX_IMPLEMENTATION_PLAN.md

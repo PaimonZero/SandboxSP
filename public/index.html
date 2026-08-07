@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="description" content="" />
+    <title>SePay Sandbox Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="#simulator" data-view-link="simulator"
+          ><span class="brand__mark" aria-hidden="true">S</span
+          ><span>SePay Sandbox</span></a
+        >
+        <button
+          class="search-pill"
+          id="command-open"
+          type="button"
+          data-i18n-aria-label="command.openLabel"
+        >
+          <span aria-hidden="true">⌕</span
+          ><span class="search-pill__label" data-i18n="command.open"></span
+          ><kbd>⌘ K</kbd>
+        </button>
+        <div
+          class="locale-switch"
+          role="group"
+          data-i18n-aria-label="a11y.language"
+        >
+          <button type="button" data-locale="vi">VI</button
+          ><span aria-hidden="true">/</span
+          ><button type="button" data-locale="en">EN</button>
+        </div>
+        <nav class="topnav" data-i18n-aria-label="a11y.primaryNav">
+          <a
+            href="#simulator"
+            data-view-link="simulator"
+            data-i18n="nav.simulator"
+          ></a
+          ><a
+            href="#deliveries"
+            data-view-link="deliveries"
+            data-i18n="nav.deliveries"
+          ></a
+          ><a
+            href="#settings"
+            data-view-link="settings"
+            data-i18n="nav.settings"
+          ></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="app-shell">
+      <section class="masthead" aria-labelledby="page-title">
+        <h1 id="page-title" data-i18n-html="masthead.title"></h1>
+        <div class="masthead__meta">
+          <span class="health-dot" id="health-dot" aria-hidden="true"></span
+          ><span id="health-label" data-i18n="health.connecting"></span
+          ><span id="timezone-label"></span>
+        </div>
+      </section>
+
+      <section class="view is-active" id="simulator" data-view="simulator">
+        <div class="section-heading">
+          <h2 data-i18n="simulator.title"></h2>
+          <p data-i18n="simulator.description"></p>
+        </div>
+        <div class="workbench">
+          <form class="panel simulator-form" id="simulate-form" novalidate>
+            <div class="panel__heading">
+              <h3 data-i18n="simulator.input"></h3>
+              <span class="mono-label">POST /api/transactions/simulate</span>
+            </div>
+            <div class="field">
+              <label for="account-id"
+                ><span data-i18n="field.account"></span>
+                <span aria-hidden="true">*</span></label
+              ><select id="account-id" name="accountId" required></select>
+              <p
+                class="helper"
+                id="account-help"
+                data-i18n="field.accountHelp"
+              ></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="transfer-amount"
+                  ><span data-i18n="field.amount"></span>
+                  <span aria-hidden="true">*</span></label
+                ><input
+                  id="transfer-amount"
+                  name="transferAmount"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="500000"
+                  required
+                />
+                <p class="helper" data-i18n="field.amountHelp"></p>
+              </div>
+              <div class="field field--code">
+                <span class="field__label" data-i18n="field.detectedCode"></span
+                ><output id="code-preview" class="code-preview">null</output>
+                <p class="helper" id="regex-help"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="content"
+                ><span data-i18n="field.content"></span>
+                <span aria-hidden="true">*</span></label
+              ><input
+                id="content"
+                name="content"
+                maxlength="2000"
+                value="DH123456 thanh toan hoa don"
+                required
+              />
+              <p class="helper" data-i18n="field.contentHelp"></p>
+            </div>
+            <div class="field">
+              <label for="description" data-i18n="field.description"></label
+              ><textarea
+                id="description"
+                name="description"
+                maxlength="2000"
+                rows="3"
+              >
+NGUYEN VAN A chuyen tien</textarea>
+              <p class="helper" data-i18n="field.descriptionHelp"></p>
+            </div>
+            <button
+              class="button button--accent"
+              type="submit"
+              data-i18n="action.simulate"
+            ></button>
+          </form>
+
+          <aside class="panel output-panel" aria-labelledby="result-title">
+            <div class="panel__heading">
+              <h3 id="result-title" data-i18n="result.title"></h3>
+              <button
+                class="text-button"
+                id="copy-result"
+                type="button"
+                disabled
+                data-i18n="action.copyJson"
+              ></button>
+            </div>
+            <section
+              class="client-contract"
+              aria-labelledby="client-contract-title"
+            >
+              <h4
+                id="client-contract-title"
+                data-i18n="result.clientTitle"
+              ></h4>
+              <p data-i18n="result.clientDescription"></p>
+              <p class="mono-label" data-i18n="result.clientHeaders"></p>
+              <dl>
+                <div>
+                  <dt>Content-Type</dt>
+                  <dd>application/json</dd>
+                </div>
+                <div>
+                  <dt>Authorization</dt>
+                  <dd>Apikey &lt;configured secret&gt;</dd>
+                </div>
+                <div>
+                  <dt>User-Agent</dt>
+                  <dd>SePay-Mock-Sandbox/1.0</dd>
+                </div>
+              </dl>
+              <p data-i18n="result.clientSuccess"></p>
+            </section>
+            <div class="result-placeholder" id="result-placeholder">
+              <span aria-hidden="true">↳</span>
+              <p data-i18n="result.empty"></p>
+            </div>
+            <div class="result-summary" id="result-summary" hidden>
+              <span id="queued-count"></span
+              ><span id="result-reference">—</span>
+            </div>
+            <pre class="payload-code" id="result-json" hidden></pre>
+          </aside>
+
+          <section class="panel qr-panel" aria-labelledby="qr-title">
+            <div class="panel__heading">
+              <div>
+                <h3 id="qr-title" data-i18n="qr.title"></h3>
+                <p class="helper" data-i18n="qr.description"></p>
+              </div>
+              <span class="mono-label">https://vietqr.app/img?</span>
+            </div>
+            <p class="flow-note" data-i18n="qr.webhookNotice"></p>
+            <div class="qr-layout">
+              <div class="qr-preview" id="qr-preview" data-state="loading">
+                <div
+                  class="qr-state"
+                  id="qr-state"
+                  role="status"
+                  data-i18n="qr.loading"
+                ></div>
+                <img id="qr-image" data-i18n-alt="a11y.qrPreview" />
+              </div>
+              <div class="qr-controls">
+                <div class="field">
+                  <label for="qr-template" data-i18n="qr.template"></label
+                  ><select id="qr-template">
+                    <option
+                      value="compact"
+                      data-i18n="qr.template.compact"
+                    ></option>
+                    <option
+                      value="qronly"
+                      data-i18n="qr.template.qronly"
+                    ></option>
+                    <option
+                      value="standee"
+                      data-i18n="qr.template.standee"
+                    ></option>
+                  </select>
+                </div>
+                <div class="qr-checks">
+                  <label class="checkbox"
+                    ><input id="qr-showinfo" type="checkbox" /><span
+                      data-i18n="qr.showinfo"
+                    ></span></label
+                  ><label class="checkbox"
+                    ><input id="qr-fullacc" type="checkbox" /><span
+                      data-i18n="qr.fullacc"
+                    ></span
+                  ></label>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="qr-holder" data-i18n="qr.holder"></label
+                    ><input id="qr-holder" maxlength="80" />
+                  </div>
+                  <div class="field">
+                    <label for="qr-store" data-i18n="qr.store"></label
+                    ><input id="qr-store" maxlength="80" />
+                  </div>
+                </div>
+                <div class="qr-actions">
+                  <button
+                    class="button button--quiet"
+                    id="qr-copy"
+                    type="button"
+                    data-i18n="qr.copy"
+                  ></button
+                  ><a
+                    class="button button--accent"
+                    id="qr-download"
+                    href="#"
+                    download
+                    data-i18n="qr.download"
+                  ></a>
+                </div>
+                <output class="qr-url" id="qr-url"></output>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="deliveries" data-view="deliveries" hidden>
+        <div class="section-heading">
+          <h2 data-i18n="deliveries.title"></h2>
+          <p data-i18n="deliveries.polling"></p>
+        </div>
+        <div class="delivery-toolbar">
+          <label
+            for="delivery-account-filter"
+            data-i18n="deliveries.account"
+          ></label
+          ><select id="delivery-account-filter">
+            <option value="" data-i18n="deliveries.allAccounts"></option>
+          </select>
+          <label for="status-filter" data-i18n="deliveries.status"></label
+          ><select id="status-filter">
+            <option value="" data-i18n="deliveries.all"></option>
+            <option value="pending" data-i18n="status.pending"></option>
+            <option value="processing" data-i18n="status.processing"></option>
+            <option value="retrying" data-i18n="status.retrying"></option>
+            <option value="delivered" data-i18n="status.delivered"></option>
+            <option value="failed" data-i18n="status.failed"></option></select
+          ><button
+            class="button button--quiet"
+            id="refresh-deliveries"
+            type="button"
+            data-i18n="deliveries.refresh"
+          ></button
+          ><span
+            class="last-sync"
+            id="last-sync"
+            data-i18n="deliveries.notSynced"
+          ></span>
+        </div>
+        <div class="delivery-list" id="delivery-list" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="settings" data-view="settings" hidden>
+        <div class="section-heading">
+          <h2 data-i18n="settings.title"></h2>
+          <p data-i18n="settings.description"></p>
+        </div>
+        <div class="settings-grid">
+          <section class="panel" aria-labelledby="accounts-title">
+            <div class="panel__heading">
+              <h3 id="accounts-title" data-i18n="settings.accounts"></h3>
+              <button
+                class="button button--quiet"
+                id="account-open"
+                type="button"
+                data-i18n="action.addAccount"
+              ></button>
+            </div>
+            <div class="resource-list" id="account-list"></div>
+          </section>
+          <section class="panel" aria-labelledby="webhooks-title">
+            <div class="panel__heading">
+              <h3 id="webhooks-title" data-i18n="settings.webhooks"></h3>
+              <button
+                class="button button--accent"
+                id="webhook-open"
+                type="button"
+                data-i18n="action.addWebhook"
+              ></button>
+            </div>
+            <div class="security-note" id="private-target-note"></div>
+            <div class="resource-list" id="webhook-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>SePay Mock Sandbox</span
+      ><span class="footer__rule" aria-hidden="true"></span
+      ><a href="/health">Health</a><a href="/ready">Ready</a
+      ><span data-i18n="footer.local"></span>
+    </footer>
+
+    <dialog class="dialog detail-dialog" id="delivery-dialog">
+      <div class="dialog__header">
+        <h2 id="delivery-title"></h2>
+        <button
+          class="icon-button"
+          data-close-dialog
+          type="button"
+          data-i18n-aria-label="a11y.close"
+        >
+          ×
+        </button>
+      </div>
+      <div id="delivery-detail"></div>
+    </dialog>
+    <dialog class="dialog form-dialog" id="account-dialog">
+      <form id="account-form" method="dialog">
+        <div class="dialog__header">
+          <h2 data-i18n="account.dialogTitle"></h2>
+          <button
+            class="icon-button"
+            data-close-dialog
+            type="button"
+            data-i18n-aria-label="a11y.close"
+          >
+            ×
+          </button>
+        </div>
+        <div class="field">
+          <label for="account-gateway"
+            ><span data-i18n="account.gateway"></span> *</label
+          ><input
+            id="account-gateway"
+            name="gateway"
+            value="Vietcombank"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="account-number"
+            ><span data-i18n="account.number"></span> *</label
+          ><input id="account-number" name="accountNumber" required />
+        </div>
+        <div class="field">
+          <label for="account-name"
+            ><span data-i18n="account.name"></span> *</label
+          ><input id="account-name" name="accountName" required />
+        </div>
+        <div class="field">
+          <label for="account-balance" data-i18n="account.balance"></label
+          ><input
+            id="account-balance"
+            name="balance"
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+          />
+        </div>
+        <button
+          class="button button--accent"
+          type="submit"
+          data-i18n="account.create"
+        ></button>
+      </form>
+    </dialog>
+    <dialog class="dialog form-dialog" id="webhook-dialog">
+      <form id="webhook-form" method="dialog">
+        <div class="dialog__header">
+          <h2 id="webhook-form-title"></h2>
+          <button
+            class="icon-button"
+            data-close-dialog
+            type="button"
+            data-i18n-aria-label="a11y.close"
+          >
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="id" />
+        <div class="field">
+          <label for="webhook-name"
+            ><span data-i18n="webhook.name"></span> *</label
+          ><input id="webhook-name" name="name" required />
+        </div>
+        <div class="field">
+          <label for="webhook-url"
+            ><span data-i18n="webhook.url"></span> *</label
+          ><input
+            id="webhook-url"
+            name="url"
+            type="url"
+            placeholder="http://host.docker.internal:8080/webhook"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="webhook-key"
+            ><span data-i18n="webhook.apiKey"></span>
+            <span id="key-required"></span></label
+          ><input
+            id="webhook-key"
+            name="apiKey"
+            type="password"
+            autocomplete="off"
+          />
+          <p class="helper" data-i18n="webhook.keyHelp"></p>
+        </div>
+        <label class="checkbox"
+          ><input name="active" type="checkbox" checked /><span
+            data-i18n="webhook.active"
+          ></span></label
+        ><button
+          class="button button--accent"
+          type="submit"
+          data-i18n="webhook.save"
+        ></button>
+      </form>
+    </dialog>
+    <dialog class="dialog command-dialog" id="command-dialog">
+      <div class="command-field">
+        <span aria-hidden="true">⌕</span
+        ><input
+          id="command-input"
+          data-i18n-placeholder="command.search"
+          data-i18n-aria-label="command.searchLabel"
+        /><kbd>esc</kbd>
+      </div>
+      <div class="command-results" id="command-results" role="listbox"></div>
+      <div class="command-footer">
+        <span data-i18n="command.navigate"></span
+        ><span data-i18n="command.select"></span>
+      </div>
+    </dialog>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <div class="sr-only" id="live-region" aria-live="polite"></div>
+  </body>
+</html>

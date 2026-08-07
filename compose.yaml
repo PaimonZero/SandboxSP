@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sepay_sandbox
+      POSTGRES_USER: sepay
+      POSTGRES_PASSWORD: sepay
+    ports:
+      - "5432:5432"
+    volumes:
+      - sepay_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sepay -d sepay_sandbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://sepay:sepay@db:5432/sepay_sandbox
+      DB_POOL_MAX: 10
+      WORKER_ENABLED: "true"
+      WORKER_POLL_INTERVAL_MS: 1000
+      WORKER_BATCH_SIZE: 10
+      WEBHOOK_TIMEOUT_MS: 5000
+      WEBHOOK_MAX_RESPONSE_BYTES: 4096
+      WEBHOOK_RETRY_DELAYS_SECONDS: 5,15,30
+      ALLOW_PRIVATE_WEBHOOK_TARGETS: "true"
+      PAYMENT_CODE_REGEX: "\\bDH[0-9]{6,8}\\b"
+      TRANSACTION_TIMEZONE: Asia/Ho_Chi_Minh
+      PROCESSING_STALE_AFTER_MS: 60000
+      DEV_RECEIVER_ENABLED: "true"
+      SEED_ACCOUNT_GATEWAY: Vietcombank
+      SEED_ACCOUNT_NUMBER: "1017588888"
+      SEED_ACCOUNT_NAME: SEPAY SANDBOX
+      SEED_ACCOUNT_BALANCE: 100000000
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  sepay_postgres_data:

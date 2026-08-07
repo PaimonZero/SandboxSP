@@ -1,0 +1,7 @@
+services:
+  api:
+    environment:
+      WORKER_POLL_INTERVAL_MS: 100
+      WEBHOOK_RETRY_DELAYS_SECONDS: 0,0,0
+      PROCESSING_STALE_AFTER_MS: 1000
+      DEV_RECEIVER_ENABLED: "true"

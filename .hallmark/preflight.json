@@ -1,0 +1,20 @@
+{
+  "date": "2026-08-06",
+  "stack": "Express 5 + TypeScript + vanilla HTML/CSS/JavaScript",
+  "existingDesignSystem": false,
+  "findings": {
+    "fonts": [],
+    "colors": [],
+    "spacing": [],
+    "motion": [],
+    "tokens": [],
+    "conflicts": []
+  },
+  "evidence": [
+    "package.json: application has no frontend framework or styling dependency",
+    "src/app.ts: Express previously exposed API routes only",
+    "repository: no design.md, public assets, CSS, or font configuration"
+  ],
+  "decision": "first-run",
+  "enrichment": "none"
+}
